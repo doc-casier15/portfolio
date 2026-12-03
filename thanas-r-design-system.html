@@ -1,12 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thanas R — Design System &amp; UI Implementation Guide</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    Thanas R — token layer (source of truth, self-contained demo)
@@ -271,8 +270,8 @@ footer{ border-top:1px solid var(--color-border-default); margin-top:var(--space
   </tbody>
 </table>
 <div class="callout warn">
-  <b>Two hard constraints follow from these numbers.</b><br />
-  1 · <b>color.border.default does not reach 3:1.</b> It is fine as a decorative hairline, but it <b>must not</b> be the only thing distinguishing a control from its background (WCAG 1.4.11 Non-text Contrast). Interactive boundaries and focus indicators must use a <code>≥3:1</code> token — use <code>color.text.primary</code> for the 2px focus ring.<br />
+  <b>Two hard constraints follow from these numbers.</b><br>
+  1 · <b>color.border.default does not reach 3:1.</b> It is fine as a decorative hairline, but it <b>must not</b> be the only thing distinguishing a control from its background (WCAG 1.4.11 Non-text Contrast). Interactive boundaries and focus indicators must use a <code>≥3:1</code> token — use <code>color.text.primary</code> for the 2px focus ring.<br>
   2 · <b>surface.raised (1.1:1) and surface.muted (1.2:1) barely separate from base.</b> Any card that floats over the canvas must also carry <code>shadow.2</code> or a <code>color.border.default</code> hairline so its bounds are perceivable.
 </div>
 
@@ -402,7 +401,7 @@ footer{ border-top:1px solid var(--color-border-default); margin-top:var(--space
   <button class="btn btn--ghost">Secondary</button>
   <button class="btn">Tertiary</button>
   <button class="btn btn--danger">Destructive</button>
-  <button class="btn" disabled>Disabled</button>
+  <button class="btn" disabled="">Disabled</button>
   <button class="btn btn--primary" aria-busy="true">Loading…</button>
 </div>
 <h4>Variants</h4>
@@ -486,15 +485,15 @@ footer{ border-top:1px solid var(--color-border-default); margin-top:var(--space
 <!-- INPUT -->
 <h3>3.5 Input <span class="pill">5 instances</span></h3>
 <h4>Anatomy</h4>
-<p>Persistent visible <label> (<code>font.size.sm</code>, <code>color.text.secondary</code>) → <code>space.4</code> gap → control (<code>surface.base</code> fill, <code>border.default</code>, <code>radius.sm</code>) → help text → error text. Labels are never replaced by placeholders.</p>
+<p>Persistent visible <label> (<code>font.size.sm</code>, <code>color.text.secondary</code>) → <code>space.4</code> gap → control (<code>surface.base</code> fill, <code>border.default</code>, <code>radius.sm</code>) → help text → error text. Labels are never replaced by placeholders.</label></p>
 <div class="demo-row" style="flex-direction:column; align-items:stretch; gap:var(--space-4)">
   <div>
     <label style="display:block;font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-bottom:var(--space-4)">Repository name</label>
-    <input class="input" placeholder="e.g. thanas-api" />
+    <input class="input" placeholder="e.g. thanas-api">
   </div>
   <div>
     <label style="display:block;font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-bottom:var(--space-4)">Access token</label>
-    <input class="input" aria-invalid="true" value="tok_live_xxxx" />
+    <input class="input" aria-invalid="true" value="tok_live_xxxx">
     <div style="color:var(--color-status-danger-fg);font-size:var(--font-size-sm);margin-top:var(--space-4)">⚠ Token is invalid or expired.</div>
   </div>
 </div>
@@ -705,5 +704,6 @@ footer{ border-top:1px solid var(--color-border-default); margin-top:var(--space
 </footer>
 </main>
 </div>
-</body>
-</html>
+
+
+</body></html>
