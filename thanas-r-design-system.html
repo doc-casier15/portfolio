@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thanas R — Design System &amp; UI Implementation Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   Thanas R — token layer (source of truth, self-contained demo)
+   ============================================================ */
+:root{
+  /* Font */
+  --font-family-primary: Inter, sans-serif;
+  --font-family-stack: Inter, sans-serif;
+  --font-size-xs: 9.72px;
+  --font-size-sm: 11.34px;
+  --font-size-md: 12.96px;
+  --font-size-lg: 14.58px;
+  --font-size-xl: 16.2px;
+  --font-size-2xl: 19.44px;
+  --font-size-3xl: 24.3px;
+  --font-size-4xl: 77.76px;
+  --font-weight-base: 400;
+  --font-lineHeight-base: 19.4333px;
+
+  /* Color */
+  --color-text-primary: #f5f5f5;
+  --color-text-secondary: #8c8c8c;
+  --color-text-tertiary: #828282;
+  --color-text-inverse: #0d0d0d;
+  --color-surface-base: #000000;
+  --color-surface-muted: #1a1a1a;
+  --color-surface-raised: #0f0f0f;
+  --color-border-default: #262626;
+
+  /* Proposed status layer (NOT in brand source — requires sign-off, see §2.3) */
+  --color-status-success-fg: #4ade80;
+  --color-status-warning-fg: #fbbf24;
+  --color-status-danger-fg: #f87171;
+  --color-status-info-fg: #60a5fa;
+
+  /* Space */
+  --space-1: 3.23px;
+  --space-2: 3.24px;
+  --space-3: 4.86px;
+  --space-4: 6.48px;
+  --space-5: 9.72px;
+  --space-6: 12.96px;
+  --space-7: 12.97px;
+  --space-8: 16.2px;
+
+  /* Radius */
+  --radius-xs: 6.48px;
+  --radius-sm: 9.72px;
+  --radius-md: 12.96px;
+  --radius-lg: 9999px;
+
+  /* Shadow / elevation */
+  --shadow-1: rgba(0,0,0,0) 0 0 0 0, rgba(0,0,0,0) 0 0 0 0, rgba(0,0,0,0.1) 0 20px 25px -5px, rgba(0,0,0,0.1) 0 8px 10px -6px;
+  --shadow-2: rgba(0,0,0,0) 0 0 0 0, rgba(0,0,0,0) 0 0 0 0, rgba(0,0,0,0.1) 0 10px 15px -3px, rgba(0,0,0,0.1) 0 4px 6px -4px;
+  --shadow-3: rgb(255,255,255) 0 0 0 0, rgb(13,13,13) 0 0 0 3.25px, rgba(0,0,0,0) 0 0 0 0;
+  --shadow-4: rgb(38,38,38) 0 0 0 1px, rgba(245,245,245,0.08) 0 0 15px -3px;
+
+  /* Motion */
+  --motion-duration-instant: 150ms;
+  --motion-duration-fast: 200ms;
+  --motion-duration-normal: 300ms;
+  --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   Doc chrome
+   ============================================================ */
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  margin:0;
+  background:var(--color-surface-base);
+  color:var(--color-text-primary);
+  font-family:var(--font-family-stack);
+  font-size:var(--font-size-lg);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{ color:var(--color-text-primary); }
+.layout{ display:flex; align-items:flex-start; max-width:1280px; margin:0 auto; }
+nav.toc{
+  position:sticky; top:0; width:250px; flex:0 0 250px;
+  height:100vh; overflow-y:auto;
+  padding:var(--space-8) var(--space-6);
+  border-right:1px solid var(--color-border-default);
+}
+nav.toc h2{ font-size:var(--font-size-sm); letter-spacing:.08em; text-transform:uppercase; color:var(--color-text-tertiary); margin:0 0 var(--space-5); font-weight:600; }
+nav.toc a{ display:block; padding:var(--space-3) var(--space-3); text-decoration:none; font-size:var(--font-size-sm); color:var(--color-text-secondary); border-radius:var(--radius-xs); }
+nav.toc a:hover{ color:var(--color-text-primary); background:var(--color-surface-muted); }
+nav.toc a:focus-visible{ outline:2px solid var(--color-text-primary); outline-offset:2px; }
+main{ flex:1 1 auto; min-width:0; padding:var(--space-8) var(--space-8) 120px; }
+header.hero{ border-bottom:1px solid var(--color-border-default); padding-bottom:var(--space-8); margin-bottom:var(--space-8); }
+.eyebrow{ font-size:var(--font-size-sm); letter-spacing:.14em; text-transform:uppercase; color:var(--color-text-tertiary); }
+h1{ font-size:var(--font-size-3xl); font-weight:600; margin:var(--space-5) 0 var(--space-5); letter-spacing:-0.01em; }
+h2{ font-size:var(--font-size-2xl); font-weight:600; margin:var(--space-8) 0 var(--space-5); padding-top:var(--space-8); border-top:1px solid var(--color-border-default); letter-spacing:-0.01em; }
+h3{ font-size:var(--font-size-xl); font-weight:600; margin:var(--space-8) 0 var(--space-5); }
+h4{ font-size:var(--font-size-lg); font-weight:600; margin:var(--space-6) 0 var(--space-4); color:var(--color-text-primary); }
+p{ color:var(--color-text-secondary); margin:var(--space-5) 0; max-width:78ch; }
+p strong{ color:var(--color-text-primary); font-weight:600; }
+.lead{ font-size:var(--font-size-xl); color:var(--color-text-primary); line-height:1.5; }
+ul,ol{ color:var(--color-text-secondary); max-width:80ch; padding-left:1.3em; }
+li{ margin:var(--space-3) 0; }
+code{ font-family:"JetBrains Mono", ui-monospace, monospace; font-size:0.86em; background:var(--color-surface-muted); border:1px solid var(--color-border-default); border-radius:var(--radius-xs); padding:1px 5px; color:var(--color-text-primary); }
+pre{ background:var(--color-surface-raised); border:1px solid var(--color-border-default); border-radius:var(--radius-sm); padding:var(--space-6); overflow:auto; }
+pre code{ background:none; border:0; padding:0; color:var(--color-text-secondary); font-size:var(--font-size-sm); line-height:1.7; }
+table{ width:100%; border-collapse:collapse; margin:var(--space-5) 0; font-size:var(--font-size-sm); }
+th,td{ text-align:left; padding:var(--space-5) var(--space-5); border-bottom:1px solid var(--color-border-default); vertical-align:top; }
+th{ color:var(--color-text-tertiary); font-weight:600; text-transform:uppercase; letter-spacing:.05em; font-size:var(--font-size-xs); }
+td{ color:var(--color-text-secondary); }
+td strong{ color:var(--color-text-primary); }
+.callout{ border:1px solid var(--color-border-default); border-left:3px solid var(--color-text-primary); background:var(--color-surface-raised); border-radius:var(--radius-xs); padding:var(--space-5) var(--space-6); margin:var(--space-6) 0; font-size:var(--font-size-md); color:var(--color-text-secondary); }
+.callout.warn{ border-left-color:var(--color-status-warning-fg); }
+.callout b{ color:var(--color-text-primary); }
+.grid{ display:grid; gap:var(--space-6); grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); margin:var(--space-6) 0; }
+.swatch{ border:1px solid var(--color-border-default); border-radius:var(--radius-xs); overflow:hidden; }
+.swatch .chip{ height:64px; display:flex; align-items:flex-end; padding:var(--space-4); }
+.swatch .meta{ padding:var(--space-4) var(--space-5); font-size:var(--font-size-xs); color:var(--color-text-secondary); }
+.swatch .meta b{ display:block; color:var(--color-text-primary); font-size:var(--font-size-sm); font-family:"JetBrains Mono", monospace; font-weight:500; }
+.demo-row{ display:flex; flex-wrap:wrap; gap:var(--space-5); align-items:center; padding:var(--space-6); background:var(--color-surface-raised); border:1px solid var(--color-border-default); border-radius:var(--radius-sm); margin:var(--space-5) 0; }
+.state-table td:first-child{ color:var(--color-text-primary); font-weight:500; }
+.pass,.fail{ font-weight:600; }
+.pass{ color:var(--color-status-success-fg); }
+.fail{ color:var(--color-status-danger-fg); }
+.pill{ display:inline-block; font-size:var(--font-size-xs); border:1px solid var(--color-border-default); border-radius:var(--radius-lg); padding:2px var(--space-4); color:var(--color-text-tertiary); }
+footer{ border-top:1px solid var(--color-border-default); margin-top:var(--space-8); padding-top:var(--space-6); color:var(--color-text-tertiary); font-size:var(--font-size-sm); }
+
+/* ---- demo component primitives (implement exactly this) ---- */
+.btn{
+  font-family:inherit; font-size:var(--font-size-md); font-weight:500; line-height:1;
+  display:inline-flex; align-items:center; gap:var(--space-3);
+  padding:var(--space-5) var(--space-6); min-height:32px;
+  border-radius:var(--radius-sm); border:1px solid transparent;
+  cursor:pointer; text-decoration:none; color:var(--color-text-primary);
+  background:var(--color-surface-muted);
+  transition:background var(--motion-duration-instant) var(--motion-ease), border-color var(--motion-duration-instant) var(--motion-ease), color var(--motion-duration-instant) var(--motion-ease);
+}
+.btn:hover{ background:#242424; }
+.btn:focus-visible{ outline:2px solid var(--color-text-primary); outline-offset:2px; }
+.btn:active{ transform:translateY(1px); }
+.btn[disabled],.btn[aria-disabled="true"]{ color:var(--color-text-tertiary); background:var(--color-surface-raised); border-color:var(--color-border-default); cursor:not-allowed; }
+.btn--primary{ background:var(--color-text-primary); color:var(--color-text-inverse); }
+.btn--primary:hover{ background:#e2e2e2; }
+.btn--ghost{ background:transparent; border-color:var(--color-border-default); }
+.btn--ghost:hover{ background:var(--color-surface-muted); }
+.btn--danger{ background:var(--color-surface-raised); border-color:var(--color-status-danger-fg); color:var(--color-status-danger-fg); }
+.btn--danger:hover{ background:rgba(248,113,113,0.1); }
+.link{ color:var(--color-text-secondary); text-decoration:underline; text-underline-offset:2px; text-decoration-thickness:1px; }
+.link:hover{ color:var(--color-text-primary); }
+.link:focus-visible{ outline:2px solid var(--color-text-primary); outline-offset:2px; border-radius:var(--radius-xs); }
+.input{ font-family:inherit; font-size:var(--font-size-md); color:var(--color-text-primary); background:var(--color-surface-base); border:1px solid var(--color-border-default); border-radius:var(--radius-sm); padding:var(--space-5) var(--space-6); min-height:32px; width:100%; }
+.input::placeholder{ color:var(--color-text-tertiary); }
+.input:hover{ border-color:#3a3a3a; }
+.input:focus-visible{ outline:2px solid var(--color-text-primary); outline-offset:2px; border-color:var(--color-text-primary); }
+.input[aria-invalid="true"]{ border-color:var(--color-status-danger-fg); }
+.card{ background:var(--color-surface-raised); border:1px solid var(--color-border-default); border-radius:var(--radius-md); padding:var(--space-6); }
+.swatches-row{ display:flex; gap:var(--space-6); flex-wrap:wrap; }
+.space-bar{ height:14px; background:var(--color-text-secondary); border-radius:2px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="On this page">
+  <h2>Contents</h2>
+  <a href="#s1">1 · Context &amp; goals</a>
+  <a href="#s2">2 · Tokens &amp; foundations</a>
+  <a href="#s3">3 · Component rules</a>
+  <a href="#s4">4 · Accessibility &amp; criteria</a>
+  <a href="#s5">5 · Content &amp; tone</a>
+  <a href="#s6">6 · Anti-patterns</a>
+  <a href="#s7">7 · QA checklist</a>
+  <a href="#s8">8 · Token export</a>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Design System · v1.0 · Dashboard web app</div>
+  <h1>Thanas R — Token-Driven UI Guidance</h1>
+  <p class="lead"><strong>Design intent:</strong> render dense developer telemetry on a near-black canvas through one 1.62-based modular scale, so every surface stays legible, consistent, and fully keyboard-operable.</p>
+  <p>Source brand: <a class="link" href="https://thanas.dev/">thanas.dev</a> · Audience: developers and technical teams · Target conformance: <strong>WCAG 2.2 AA</strong> · Font: <strong>Inter</strong>.</p>
+</header>
+
+<!-- ============================ 1 ============================ -->
+<section id="s1">
+<h2>1 · Context and goals</h2>
+
+<h3>1.1 Why this guide exists</h3>
+<p>Teams ship faster when interface decisions are already made. This document is the single source of truth for Thanas R surfaces: it fixes the token layer, then specifies each component's anatomy, variants, states, and accessibility contract so an engineer can implement without guessing and without inventing local exceptions.</p>
+
+<h3>1.2 Extraction diagnostics (verify before shipping)</h3>
+<div class="callout warn">
+  <b>Low-confidence inference.</b> Audience (<em>developers and technical teams</em>) and product surface (<em>dashboard web app</em>) were inferred with low confidence from limited brand signal. Confirm both with the brand owner before treating component density or tone as final. All numeric tokens below are treated as authoritative because they were supplied directly.
+</div>
+
+<h3>1.3 Goals &amp; success criteria</h3>
+<ul>
+  <li><strong>Consistency</strong> — one modular scale (base unit <code>1.62px</code>) drives every size, space, and radius. No ad-hoc values.</li>
+  <li><strong>Accessibility</strong> — every interactive component meets WCAG 2.2 AA, is keyboard-first, and exposes a visible focus indicator.</li>
+  <li><strong>Fast delivery</strong> — token names map 1:1 to CSS custom properties, so handoff is copy-paste, not reinterpretation.</li>
+  <li><strong>Content-first dark UI</strong> — near-black surfaces keep data in front; chrome recedes and never competes with content.</li>
+</ul>
+
+<h3>1.4 Known page density and its design consequences</h3>
+<p>Density drives restraint. A screen may carry 62 links, so links must stay visually light; navigation is a single global instance, so it owns the app frame.</p>
+<table>
+  <thead><tr><th>Component</th><th>Count</th><th>Implication</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Link</strong></td><td>62</td><td>No heavy chrome; underline is the affordance; never rely on color alone.</td></tr>
+    <tr><td><strong>Card</strong></td><td>19</td><td>Uniform radius/padding; grid must reflow from 1 → 2 → 3+ columns.</td></tr>
+    <tr><td><strong>Button</strong></td><td>10</td><td>Only one primary button per view region; the rest are secondary/ghost.</td></tr>
+    <tr><td><strong>Input</strong></td><td>5</td><td>Always paired with a persistent visible label; never icon-only.</td></tr>
+    <tr><td><strong>List</strong></td><td>4</td><td>Row density is fixed; overflow scrolls, it does not shrink type.</td></tr>
+    <tr><td><strong>Navigation</strong></td><td>1</td><td>One global nav; owns the app shell and the skip link.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section id="s2">
+<h2>2 · Design tokens and foundations</h2>
+
+<h3>2.1 Token architecture (three tiers)</h3>
+<p>Tokens flow one direction only. Components <strong>must</strong> consume <em>semantic</em> tokens; semantic tokens alias <em>primitive</em> values. A component must never reference a primitive or a raw hex directly.</p>
+<pre><code>primitive   →  semantic              →  component
+#f5f5f5     →  color.text.primary    →  button.label.color
+#000000     →  color.surface.base    →  card.background
+12.96px     →  font.size.md          →  body.text.size</code></pre>
+
+<h3>2.2 Typography</h3>
+<p>One family, one base weight, one modular scale. Every size is a multiple of <code>1.62px</code>; the base body size is <code>12.96px</code> (8 steps). Line height is locked at <code>19.4333px</code> (1.5×) for body copy.</p>
+<table>
+  <thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead>
+  <tbody>
+    <tr><td><strong>font.family.primary</strong></td><td>Inter</td><td>All text.</td></tr>
+    <tr><td><strong>font.family.stack</strong></td><td>Inter, sans-serif</td><td>Fallback chain — required.</td></tr>
+    <tr><td><strong>font.size.xs</strong></td><td>9.72px</td><td>Table headers, badges, meta, overline.</td></tr>
+    <tr><td><strong>font.size.sm</strong></td><td>11.34px</td><td>Helper text, dense labels, secondary nav.</td></tr>
+    <tr><td><strong>font.size.md</strong></td><td>12.96px</td><td>Body / base; button and input labels.</td></tr>
+    <tr><td><strong>font.size.lg</strong></td><td>14.58px</td><td>Card titles, list item primary.</td></tr>
+    <tr><td><strong>font.size.xl</strong></td><td>16.2px</td><td>Section headings.</td></tr>
+    <tr><td><strong>font.size.2xl</strong></td><td>19.44px</td><td>Page headings.</td></tr>
+    <tr><td><strong>font.size.3xl</strong></td><td>24.3px</td><td>Hero / display heading.</td></tr>
+    <tr><td><strong>font.size.4xl</strong></td><td>77.76px</td><td>KPI numeral only. Never for sentences.</td></tr>
+    <tr><td><strong>font.weight.base</strong></td><td>400</td><td>Default. Use 500/600 for emphasis and headings; never introduce other weights.</td></tr>
+    <tr><td><strong>font.lineHeight.base</strong></td><td>19.4333px</td><td>Body / md. Headings should tighten to ~1.2.</td></tr>
+  </tbody>
+</table>
+<div class="callout"><b>Rule (must):</b> text pairings must not skip more than one step in the scale within a component. <code>xs</code> may sit under <code>lg</code> only as explicit meta (e.g. a card's unit label), never as the primary reading size.</div>
+
+<h3>2.3 Color — semantic layer</h3>
+<p>Given as primitives; the table below maps them to the semantic names components must use. Contrast ratios are measured against <code>color.surface.base</code> (#000000).</p>
+<table>
+  <thead><tr><th>Semantic token</th><th>Value</th><th>Contrast vs base</th><th>Correct use</th></tr></thead>
+  <tbody>
+    <tr><td><strong>color.text.primary</strong></td><td>#f5f5f5</td><td class="pass">19.3:1</td><td>Body, headings, labels, links on hover.</td></tr>
+    <tr><td><strong>color.text.secondary</strong></td><td>#8c8c8c</td><td class="pass">6.2:1</td><td>Supporting copy, descriptions, resting links.</td></tr>
+    <tr><td><strong>color.text.tertiary</strong></td><td>#828282</td><td class="pass">5.5:1</td><td>Meta, placeholders, disabled labels, captions.</td></tr>
+    <tr><td><strong>color.text.inverse</strong></td><td>#0d0d0d</td><td class="pass">19.3:1 (on light)</td><td>Text on the light primary button surface.</td></tr>
+    <tr><td><strong>color.surface.base</strong></td><td>#000000</td><td>—</td><td>App canvas / page background.</td></tr>
+    <tr><td><strong>color.surface.muted</strong></td><td>#1a1a1a</td><td>1.2:1 vs base</td><td>Hover fills, wells, active nav item background.</td></tr>
+    <tr><td><strong>color.surface.raised</strong></td><td>#0f0f0f</td><td>1.1:1 vs base</td><td>Cards / panels.</td></tr>
+    <tr><td><strong>color.border.default</strong></td><td>#262626</td><td class="fail">1.4:1</td><td>Decorative dividers only.</td></tr>
+  </tbody>
+</table>
+<div class="callout warn">
+  <b>Two hard constraints follow from these numbers.</b><br />
+  1 · <b>color.border.default does not reach 3:1.</b> It is fine as a decorative hairline, but it <b>must not</b> be the only thing distinguishing a control from its background (WCAG 1.4.11 Non-text Contrast). Interactive boundaries and focus indicators must use a <code>≥3:1</code> token — use <code>color.text.primary</code> for the 2px focus ring.<br />
+  2 · <b>surface.raised (1.1:1) and surface.muted (1.2:1) barely separate from base.</b> Any card that floats over the canvas must also carry <code>shadow.2</code> or a <code>color.border.default</code> hairline so its bounds are perceivable.
+</div>
+
+<h4>Status colors — proposed, pending sign-off</h4>
+<p>The brand palette contains <strong>no</strong> success/warning/danger hues, yet a dashboard needs semantic status. The values below are <strong>proposals</strong> that must be approved by the brand owner and re-validated for contrast before use. Until approved, error states must pair their message with an icon + text so color is never the sole signal.</p>
+<table>
+  <thead><tr><th>Proposed token</th><th>Value</th><th>Contrast vs base</th></tr></thead>
+  <tbody>
+    <tr><td>color.status.success.fg</td><td>#4ade80</td><td class="pass">12.0:1</td></tr>
+    <tr><td>color.status.warning.fg</td><td>#fbbf24</td><td class="pass">~11:1</td></tr>
+    <tr><td>color.status.danger.fg</td><td>#f87171</td><td class="pass">~7:1</td></tr>
+    <tr><td>color.status.info.fg</td><td>#60a5fa</td><td class="pass">~8:1</td></tr>
+  </tbody>
+</table>
+
+<h3>2.4 Spacing scale</h3>
+<p>All spacing derives from the <code>1.62px</code> base unit. Component guidance <strong>must</strong> reference these tokens, never literal pixels.</p>
+<div class="swatches-row">
+  <div style="flex:1">
+    <table>
+      <thead><tr><th>Token</th><th>Value</th><th>Typical use</th></tr></thead>
+      <tbody>
+        <tr><td>space.1</td><td>3.23px</td><td>Icon↔text gap (dense).</td></tr>
+        <tr><td>space.2</td><td>3.24px</td><td>Badge padding.</td></tr>
+        <tr><td>space.3</td><td>4.86px</td><td>Inline gaps, list row micro-gap.</td></tr>
+        <tr><td>space.4</td><td>6.48px</td><td>Label↔control gap.</td></tr>
+        <tr><td>space.5</td><td>9.72px</td><td>Control padding (vertical).</td></tr>
+        <tr><td>space.6</td><td>12.96px</td><td>Control padding (horizontal), card inner gap.</td></tr>
+        <tr><td>space.7</td><td>12.97px</td><td>Inter-card gap.</td></tr>
+        <tr><td>space.8</td><td>16.2px</td><td>Section padding, page gutters.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h3>2.5 Radius, elevation, motion</h3>
+<table>
+  <thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead>
+  <tbody>
+    <tr><td><strong>radius.xs</strong></td><td>6.48px</td><td>Links, badges, inline chips.</td></tr>
+    <tr><td><strong>radius.sm</strong></td><td>9.72px</td><td>Buttons, inputs, small controls.</td></tr>
+    <tr><td><strong>radius.md</strong></td><td>12.96px</td><td>Cards, panels, popovers.</td></tr>
+    <tr><td><strong>radius.lg</strong></td><td>9999px</td><td>Pills, avatars, switches only.</td></tr>
+    <tr><td><strong>shadow.1</strong></td><td>large soft drop</td><td>Menus / command palette (highest layer).</td></tr>
+    <tr><td><strong>shadow.2</strong></td><td>medium drop</td><td>Floating cards, dropdowns, popovers.</td></tr>
+    <tr><td><strong>shadow.3</strong></td><td>dark 3.25px ring</td><td>Inset frame on light surfaces; never a text container background.</td></tr>
+    <tr><td><strong>shadow.4</strong></td><td>1px ring + faint glow</td><td>Selected / focused raised panel.</td></tr>
+    <tr><td><strong>motion.duration.instant</strong></td><td>150ms</td><td>Hover, color, press feedback.</td></tr>
+    <tr><td><strong>motion.duration.fast</strong></td><td>200ms</td><td>Focus ring, small reveals.</td></tr>
+    <tr><td><strong>motion.duration.normal</strong></td><td>300ms</td><td>Panel expand, drawer, toast.</td></tr>
+  </tbody>
+</table>
+<div class="callout"><b>Motion (must):</b> every transition must be wrapped in <code>@media (prefers-reduced-motion: reduce)</code> to collapse to <code>0ms</code>. Motion must never gate information; it is decoration only.</div>
+
+<h3>2.6 Focus-visible contract (global, non-negotiable)</h3>
+<ul>
+  <li><strong>Must</strong> use a 2px solid ring of <code>color.text.primary</code> with <code>2px</code> offset, shown only via <code>:focus-visible</code> (never removed).</li>
+  <li><strong>Must</strong> reach ≥3:1 against every adjacent surface — verified at 16:1+ on base, raised, and muted.</li>
+  <li><strong>Must</strong> not be clipped by <code>overflow:hidden</code>; use offset or inset ring inside scroll containers.</li>
+  <li><strong>Must</strong> remain visible when a control is <em>and</em> when it is not hovered.</li>
+</ul>
+
+<h3>2.7 Layout &amp; density</h3>
+<ul>
+  <li>Page gutter <code>space.8</code>; card gap <code>space.7</code>; intra-card vertical rhythm <code>space.6</code>.</li>
+  <li>Card grid: <code>repeat(auto-fill, minmax(240px,1fr))</code> — collapses 3→2→1 without breakpoint-specific spacing.</li>
+  <li>Interactive target minimum is <strong>24×24 CSS px</strong> (WCAG 2.2 SC 2.5.8); touch targets <strong>should</strong> be ≥44×44.</li>
+</ul>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section id="s3">
+<h2>3 · Component-level rules</h2>
+<p>Every component below declares all seven required states: <strong>default, hover, focus-visible, active, disabled, loading, error</strong>. Where a state does not apply to a component, that is stated explicitly rather than left implicit.</p>
+
+<h3>3.0 Universal state vocabulary</h3>
+<table class="state-table">
+  <thead><tr><th>State</th><th>Trigger</th><th>Contract</th></tr></thead>
+  <tbody>
+    <tr><td>Default</td><td>rest</td><td>Token baseline; text ≥4.5:1, boundaries ≥3:1.</td></tr>
+    <tr><td>Hover</td><td>pointer over</td><td>Fill → <code>surface.muted</code> or brighten; transition <code>motion.duration.instant</code>. Never the only feedback.</td></tr>
+    <tr><td>Focus-visible</td><td>keyboard focus</td><td>2px <code>color.text.primary</code> ring, 2px offset. Required on every interactive element.</td></tr>
+    <tr><td>Active / pressed</td><td>pointer down / key down</td><td>Subtle 1px shift or darker fill; <code>motion.duration.instant</code>.</td></tr>
+    <tr><td>Disabled</td><td>unavailable</td><td><code>color.text.tertiary</code> label, <code>surface.raised</code> fill. Not focusable via Tab; expose reason via <code>aria-describedby</code>.</td></tr>
+    <tr><td>Loading</td><td>async pending</td><td>Spinner or skeleton; <code>aria-busy="true"</code>; interaction locked; width preserved to avoid shift.</td></tr>
+    <tr><td>Error</td><td>invalid / failed</td><td><code>color.status.danger.fg</code> + icon + text; <code>aria-invalid</code> / <code>role="alert"</code>. Color never the sole signal.</td></tr>
+  </tbody>
+</table>
+
+<!-- NAV -->
+<h3>3.1 Navigation <span class="pill">global · 1 instance</span></h3>
+<h4>Anatomy</h4>
+<p>App shell bar → brand mark · primary nav items · utility cluster (search input 3.4, account menu). One instance per app; it owns the skip-to-content link.</p>
+<h4>Variants</h4>
+<ul>
+  <li><strong>Top bar</strong> (default) at ≥768px.</li>
+  <li><strong>Collapsed</strong> at &lt;768px: single menu button with <code>aria-expanded</code>.</li>
+</ul>
+<h4>States (nav item)</h4>
+<table class="state-table">
+  <thead><tr><th>State</th><th>Visual</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Default</td><td><code>color.text.secondary</code></td><td>No underline; nav affordance comes from position.</td></tr>
+    <tr><td>Hover</td><td><code>color.text.primary</code> + <code>surface.muted</code> fill</td><td><code>radius.xs</code>.</td></tr>
+    <tr><td>Focus-visible</td><td>2px primary ring, 2px offset</td><td>Required.</td></tr>
+    <tr><td>Active / current</td><td><code>color.text.primary</code> + 2px bottom indicator</td><td><strong>Must</strong> set <code>aria-current="page"</code>.</td></tr>
+    <tr><td>Disabled</td><td><code>color.text.tertiary</code></td><td>Not focusable; tooltip explains why.</td></tr>
+    <tr><td>Loading</td><td>skeleton rows</td><td><code>aria-busy</code> on nav region.</td></tr>
+    <tr><td>Error</td><td>n/a</td><td>Nav itself does not carry an error state.</td></tr>
+  </tbody>
+</table>
+<h4>Interaction</h4>
+<ul>
+  <li><strong>Keyboard:</strong> first Tab lands on skip link, then brand, then items; Enter activates; Esc closes the account menu; menu button toggles with Enter/Space.</li>
+  <li><strong>Pointer:</strong> whole item is one hit area.</li>
+  <li><strong>Touch:</strong> ≥44×44 target; collapsed menu opens as a full-height sheet.</li>
+</ul>
+<h4>Responsive &amp; edge cases</h4>
+<p>Below 768px collapse to the menu button; long product names truncate with ellipsis + <code>title</code>; active indicator never wraps.</p>
+
+<!-- BUTTON -->
+<h3>3.2 Button <span class="pill">10 instances</span></h3>
+<h4>Anatomy</h4>
+<p>Container (<code>radius.sm</code>) → optional leading icon (<code>space.1</code> gap) → label (<code>font.size.md</code>, weight 500) → optional trailing icon / spinner.</p>
+<div class="demo-row">
+  <button class="btn btn--primary">Primary</button>
+  <button class="btn btn--ghost">Secondary</button>
+  <button class="btn">Tertiary</button>
+  <button class="btn btn--danger">Destructive</button>
+  <button class="btn" disabled>Disabled</button>
+  <button class="btn btn--primary" aria-busy="true">Loading…</button>
+</div>
+<h4>Variants</h4>
+<p><strong>Primary</strong> (one per view region, light fill), <strong>secondary/ghost</strong> (bordered, transparent), <strong>tertiary</strong> (muted fill), <strong>destructive</strong> (danger border + text). Sizes sm / md; icon-only requires an <code>aria-label</code>.</p>
+<h4>States</h4>
+<table class="state-table">
+  <thead><tr><th>State</th><th>Token behavior</th></tr></thead>
+  <tbody>
+    <tr><td>Default</td><td>Primary = <code>text.primary</code> fill / <code>text.inverse</code> label; others = <code>surface.muted</code> + <code>border.default</code>.</td></tr>
+    <tr><td>Hover</td><td>Fill brightens one step; <code>motion.duration.instant</code>.</td></tr>
+    <tr><td>Focus-visible</td><td>2px <code>text.primary</code> ring, 2px offset.</td></tr>
+    <tr><td>Active</td><td>1px downward shift; fill darkens.</td></tr>
+    <tr><td>Disabled</td><td><code>color.text.tertiary</code> label, <code>surface.raised</code> fill; <code>disabled</code> attr; not Tab-reachable.</td></tr>
+    <tr><td>Loading</td><td>Spinner replaces leading icon; label persists; <code>aria-busy="true"</code>; width locked; clicks ignored.</td></tr>
+    <tr><td>Error</td><td><strong>n/a by design</strong> — validation errors surface on inputs, failures surface as inline alerts. A button never shows an error state.</td></tr>
+  </tbody>
+</table>
+<h4>Interaction</h4>
+<ul>
+  <li><strong>Keyboard:</strong> Enter and Space both activate; Space shows active on keydown; focus ring persists after mouse release is not required (ring is keyboard-only).</li>
+  <li><strong>Pointer:</strong> full container is the hit area.</li>
+  <li><strong>Touch:</strong> ≥44×44 for primary actions; ≥24×24 absolute floor for icon buttons.</li>
+</ul>
+<h4>Responsive &amp; edge cases</h4>
+<p>Labels must not wrap, including with a loading spinner; if a label exceeds the available width, the button grows to its content grid cell and truncates the label with an accessible <code>title</code> — it must never clip. Icon-only buttons must keep a square aspect.</p>
+
+<!-- LINK -->
+<h3>3.3 Link <span class="pill">62 instances</span></h3>
+<h4>Anatomy</h4>
+<p>Anchor text (<code>color.text.secondary</code>) with a 1px underline, <code>text-underline-offset:2px</code>. Density is high, so links carry no background chrome.</p>
+<h4>Variants</h4>
+<p><strong>Inline</strong> (inside prose — underline always), <strong>standalone</strong> (nav/list — underline on hover/focus), <strong>wrapping link</strong> (an entire card is a single anchor).</p>
+<h4>States</h4>
+<table class="state-table">
+  <thead><tr><th>State</th><th>Token behavior</th></tr></thead>
+  <tbody>
+    <tr><td>Default</td><td><code>color.text.secondary</code>, underline present for inline.</td></tr>
+    <tr><td>Hover</td><td><code>color.text.primary</code> + underline.</td></tr>
+    <tr><td>Focus-visible</td><td>2px <code>text.primary</code> ring, <code>radius.xs</code>, offset 2px.</td></tr>
+    <tr><td>Active</td><td><code>color.text.primary</code>, underline thickness 2px.</td></tr>
+    <tr><td>Visited</td><td>Same as default — dashboards must not introduce a second hue.</td></tr>
+    <tr><td>Disabled</td><td><strong>n/a</strong> — a disabled link is not a link. Render a plain <code>&lt;span&gt;</code> in <code>text.tertiary</code> instead.</td></tr>
+    <tr><td>Loading</td><td>Skeleton bar replacing the label.</td></tr>
+    <tr><td>Error</td><td>n/a.</td></tr>
+  </tbody>
+</table>
+<div class="callout"><b>Rule (must, WCAG 1.4.1):</b> an inline link must be distinguishable without color — keep the underline. Never signal link-ness by hue alone, and never make a link look like plain text.</div>
+<h4>Interaction</h4>
+<p><strong>Keyboard:</strong> Enter activates; Tab reaches each; wrapping-card links consume exactly one Tab stop. <strong>Pointer/touch:</strong> the whole card is one target when used as a wrapping link; target ≥24×24.</p>
+<h4>Edge cases</h4>
+<p>Long URLs must wrap with <code>overflow-wrap:anywhere</code>, never overflow the column. With 62 links per page, virtualize or paginate lists and give each link a unique, descriptive accessible name (no "click here").</p>
+
+<!-- CARD -->
+<h3>3.4 Card <span class="pill">19 instances</span></h3>
+<h4>Anatomy</h4>
+<p>Container (<code>surface.raised</code>, <code>radius.md</code>, <code>border.default</code> hairline, optional <code>shadow.2</code>) → header (title <code>font.size.lg</code>, actions) → body → footer.</p>
+<h4>Variants</h4>
+<p><strong>Panel</strong> (default), <strong>metric/KPI</strong> (numeral in <code>font.size.4xl</code> + label in <code>font.size.xs</code>), <strong>list container</strong> (holds §3.6).</p>
+<h4>States</h4>
+<table class="state-table">
+  <thead><tr><th>State</th><th>Token behavior</th></tr></thead>
+  <tbody>
+    <tr><td>Default</td><td><code>surface.raised</code> + hairline. If floating over canvas, add <code>shadow.2</code> (see §2.3).</td></tr>
+    <tr><td>Hover</td><td>Only for <em>interactive</em> cards: border brightens <code>~#3a3a3a</code> + <code>shadow.4</code>.</td></tr>
+    <tr><td>Focus-visible</td><td>Interactive card = wrapping link; 2px ring on the card box, offset 2px.</td></tr>
+    <tr><td>Active</td><td>1px shift; <code>motion.duration.instant</code>.</td></tr>
+    <tr><td>Disabled</td><td>Non-interactive only; <code>text.tertiary</code>, no hover.</td></tr>
+    <tr><td>Loading</td><td>Skeleton: keep grid cell height stable; <code>aria-busy="true"</code>.</td></tr>
+    <tr><td>Error</td><td>Inline alert row inside the body using <code>color.status.danger.fg</code> + icon + <code>role="alert"</code>.</td></tr>
+  </tbody>
+</table>
+<h4>Interaction</h4>
+<p><strong>Keyboard:</strong> interactive card is a single Tab stop; nested actions inside a wrapping card are prohibited (nesting an anchor inside an anchor is invalid). <strong>Pointer/touch:</strong> entire card is one target.</p>
+<h4>Responsive, overflow, empty</h4>
+<ul>
+  <li>Grid <code>auto-fill minmax(240px,1fr)</code>; stacks 3→2→1.</li>
+  <li>Body content longer than the fixed KPI height must clip with a fade + "View all" affordance, not scroll silently.</li>
+  <li><strong>Empty state:</strong> <code>text.secondary</code> message + one primary action; never render a blank card.</li>
+</ul>
+
+<!-- INPUT -->
+<h3>3.5 Input <span class="pill">5 instances</span></h3>
+<h4>Anatomy</h4>
+<p>Persistent visible <label> (<code>font.size.sm</code>, <code>color.text.secondary</code>) → <code>space.4</code> gap → control (<code>surface.base</code> fill, <code>border.default</code>, <code>radius.sm</code>) → help text → error text. Labels are never replaced by placeholders.</p>
+<div class="demo-row" style="flex-direction:column; align-items:stretch; gap:var(--space-4)">
+  <div>
+    <label style="display:block;font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-bottom:var(--space-4)">Repository name</label>
+    <input class="input" placeholder="e.g. thanas-api" />
+  </div>
+  <div>
+    <label style="display:block;font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-bottom:var(--space-4)">Access token</label>
+    <input class="input" aria-invalid="true" value="tok_live_xxxx" />
+    <div style="color:var(--color-status-danger-fg);font-size:var(--font-size-sm);margin-top:var(--space-4)">⚠ Token is invalid or expired.</div>
+  </div>
+</div>
+<h4>States</h4>
+<table class="state-table">
+  <thead><tr><th>State</th><th>Token behavior</th></tr></thead>
+  <tbody>
+    <tr><td>Default</td><td><code>surface.base</code> fill, <code>border.default</code>, <code>text.primary</code> value, <code>text.tertiary</code> placeholder.</td></tr>
+    <tr><td>Hover</td><td>Border brightens; no fill change.</td></tr>
+    <tr><td>Focus-visible</td><td>2px <code>text.primary</code> ring + border <code>text.primary</code>.</td></tr>
+    <tr><td>Active</td><td>Caret/keyboard handling only; no visual chrome change.</td></tr>
+    <tr><td>Disabled</td><td><code>surface.raised</code> fill, <code>text.tertiary</code>; <code>disabled</code> attr; excluded from Tab.</td></tr>
+    <tr><td>Loading</td><td>Trailing spinner (async validation); <code>aria-busy="true"</code>; input stays editable unless submission is blocked.</td></tr>
+    <tr><td>Error</td><td>Border <code>color.status.danger.fg</code>, <code>aria-invalid="true"</code>, message linked via <code>aria-describedby</code>, icon + text (never color alone).</td></tr>
+  </tbody>
+</table>
+<h4>Interaction</h4>
+<ul>
+  <li><strong>Keyboard:</strong> Tab enters, Shift+Tab exits; label associated via <code>for</code>/<code>id</code>; search inputs clear with Esc.</li>
+  <li><strong>Pointer/touch:</strong> tap focuses and selects; control height ≥44px on touch layouts.</li>
+  <li>Validation fires on blur or submit, never mid-typing (unless async availability check, which uses the loading state).</li>
+</ul>
+<h4>Edge cases</h4>
+<p>Long values scroll horizontally within the field, never expand it. Placeholders must not be the only label. Error text reserves its line so layout does not jump when it appears.</p>
+
+<!-- LIST -->
+<h3>3.6 List <span class="pill">4 instances</span></h3>
+<h4>Anatomy</h4>
+<p>Container (optional divider rows) → list items. Each item: optional leading slot → primary text (<code>font.size.lg</code>) → secondary text (<code>font.size.sm</code>, <code>text.secondary</code>) → optional trailing action. Rows carry <code>border.default</code> dividers.</p>
+<h4>Variants</h4>
+<p><strong>Simple</strong> (text), <strong>data list</strong> (label/value pairs), <strong>table-like</strong> (aligned columns with sticky header).</p>
+<h4>States (row)</h4>
+<table class="state-table">
+  <thead><tr><th>State</th><th>Token behavior</th></tr></thead>
+  <tbody>
+    <tr><td>Default</td><td><code>text.primary</code> primary, <code>text.secondary</code> secondary, divider hairline.</td></tr>
+    <tr><td>Hover</td><td><code>surface.muted</code> row fill (interactive rows only).</td></tr>
+    <tr><td>Focus-visible</td><td>2px ring inset per row.</td></tr>
+    <tr><td>Active</td><td><code>surface.muted</code> + 1px shift.</td></tr>
+    <tr><td>Selected</td><td><code>surface.muted</code> fill + 2px left indicator; <code>aria-selected="true"</code>.</td></tr>
+    <tr><td>Disabled</td><td><code>text.tertiary</code>; not selectable.</td></tr>
+    <tr><td>Loading</td><td>Fixed-height skeleton rows matching final row count.</td></tr>
+    <tr><td>Error</td><td>Inline row error with <code>color.status.danger.fg</code> + icon.</td></tr>
+  </tbody>
+</table>
+<h4>Interaction</h4>
+<p><strong>Keyboard:</strong> Tab moves item-to-item (or one stop + arrow-key roving for dense lists); Enter/Space selects; the current selection is announced. <strong>Pointer/touch:</strong> whole row is the target.</p>
+<h4>Overflow &amp; empty</h4>
+<ul>
+  <li>Row density is fixed — never shrink font to fit; truncate the <em>secondary</em> line with ellipsis and expose full text via <code>title</code>/tooltip.</li>
+  <li>Overflowing lists scroll with a sticky header; long lists paginate or virtualize.</li>
+  <li><strong>Empty state:</strong> one sentence + one primary action; no header-only shells.</li>
+</ul>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section id="s4">
+<h2>4 · Accessibility requirements and testable acceptance criteria</h2>
+<p>Every rule below is written so it can be verified pass/fail in implementation. "Test" names the exact check.</p>
+
+<h3>4.1 Global requirements (must)</h3>
+<table>
+  <thead><tr><th>#</th><th>Requirement</th><th>Test / pass-fail</th></tr></thead>
+  <tbody>
+    <tr><td>A1</td><td>Text contrast ≥4.5:1 for body, ≥3:1 for ≥24px.</td><td>Pass = measured ratio meets threshold for every text token pairing.</td></tr>
+    <tr><td>A2</td><td>Non-text contrast ≥3:1 for control boundaries and focus indicators.</td><td>Pass = focused control boundary measured ≥3:1 (note: <code>border.default</code> alone fails — use primary ring).</td></tr>
+    <tr><td>A3</td><td>All interactive elements reachable and operable by keyboard.</td><td>Pass = full task completes with pointer unplugged.</td></tr>
+    <tr><td>A4</td><td>Focus indicator is always visible (never <code>outline:none</code> without replacement).</td><td>Pass = 2px ring visible on every Tab stop.</td></tr>
+    <tr><td>A5</td><td>Color is never the sole carrier of meaning.</td><td>Pass = error/status also uses icon + text.</td></tr>
+    <tr><td>A6</td><td>Targets ≥24×24 CSS px (SC 2.5.8).</td><td>Pass = measured bounding box ≥24×24.</td></tr>
+    <tr><td>A7</td><td><code>prefers-reduced-motion</code> honored.</td><td>Pass = durations collapse to 0ms when set.</td></tr>
+    <tr><td>A8</td><td>Accessible names are descriptive and unique.</td><td>Pass = no "click here"/"read more" without context.</td></tr>
+  </tbody>
+</table>
+
+<h3>4.2 Per-component acceptance criteria</h3>
+<table>
+  <thead><tr><th>Component</th><th>Criterion</th><th>Check</th></tr></thead>
+  <tbody>
+    <tr><td>Navigation</td><td>Active item marked</td><td><code>aria-current="page"</code> present on exactly one item.</td></tr>
+    <tr><td>Navigation</td><td>Skip link first</td><td>First Tab focuses a skip link targeting main content.</td></tr>
+    <tr><td>Navigation</td><td>Mobile menu state</td><td>Toggle exposes <code>aria-expanded</code> true/false; Esc closes.</td></tr>
+    <tr><td>Button</td><td>Keyboard activation</td><td>Enter and Space both fire the action exactly once.</td></tr>
+    <tr><td>Button</td><td>Loading locked</td><td><code>aria-busy="true"</code>; repeated clicks produce no action.</td></tr>
+    <tr><td>Button</td><td>Icon-only named</td><td>Every icon-only button has an <code>aria-label</code>.</td></tr>
+    <tr><td>Link</td><td>Non-color affordance</td><td>Inline link retains visible underline at rest.</td></tr>
+    <tr><td>Link</td><td>Single tab stop</td><td>Wrapping-card link yields one Tab stop, no nested anchors.</td></tr>
+    <tr><td>Card</td><td>Interactive focus</td><td>Focus ring encloses the whole card box.</td></tr>
+    <tr><td>Card</td><td>Empty state</td><td>No card renders without content or an empty-state message.</td></tr>
+    <tr><td>Input</td><td>Label programmatic</td><td>Label bound via <code>for</code>/<code>id</code>; placeholder is not the label.</td></tr>
+    <tr><td>Input</td><td>Error announced</td><td><code>aria-invalid="true"</code> + <code>aria-describedby</code> points to the message.</td></tr>
+    <tr><td>Input</td><td>No layout jump</td><td>Error line reserved; measured Y of following content unchanged.</td></tr>
+    <tr><td>List</td><td>Selection announced</td><td><code>aria-selected</code> reflects state; screen reader reads it.</td></tr>
+    <tr><td>List</td><td>Empty state</td><td>Empty list shows message + primary action.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section id="s5">
+<h2>5 · Content and tone standards with examples</h2>
+<p><strong>Tone:</strong> concise, confident, implementation-focused. Write to the developer, in the active voice, and say exactly what happens next.</p>
+<table>
+  <thead><tr><th>Surface</th><th>Do</th><th>Don't</th></tr></thead>
+  <tbody>
+    <tr><td>Button label</td><td>Verbal, specific: "Deploy build", "Rotate token".</td><td>"Submit", "OK", "Click here".</td></tr>
+    <tr><td>Link text</td><td>"View deployment logs".</td><td>"Learn more" with no object.</td></tr>
+    <tr><td>Error</td><td>State cause + fix: "Token is invalid or expired. Generate a new token in Settings."</td><td>"Error 422", "Something went wrong".</td></tr>
+    <tr><td>Empty state</td><td>"No deployments yet. Connect a repository to start."</td><td>Blank panel with only an icon.</td></tr>
+    <tr><td>Loading</td><td>Preserve the eventual label ("Deploying…").</td><td>Swap to "Loading…" losing context.</td></tr>
+    <tr><td>Status</td><td>Icon + word: "⚠ Degraded".</td><td>A colored dot with no text.</td></tr>
+  </tbody>
+</table>
+<div class="callout"><b>Rule (must):</b> every action label must describe its outcome; ambiguous labels ("Confirm", "Yes") are prohibited. Error messages must name the field and the remedy.</div>
+<p><strong>Capitalization:</strong> sentence case for all UI text (labels, buttons, headings). Reserve title case for brand names only.</p>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section id="s6">
+<h2>6 · Anti-patterns and prohibited implementations</h2>
+<ul>
+  <li><strong>Prohibited:</strong> raw hex or literal px in component CSS — always the semantic token.</li>
+  <li><strong>Prohibited:</strong> <code>outline:none</code> / <code>outline:0</code> without an equivalent visible focus ring.</li>
+  <li><strong>Prohibited:</strong> relying on <code>color.border.default</code> (#262626, 1.4:1) as the sole boundary of an interactive control.</li>
+  <li><strong>Prohibited:</strong> signaling state (error, selected, status) with color alone.</li>
+  <li><strong>Prohibited:</strong> one-off spacing/typography values outside the 1.62 scale.</li>
+  <li><strong>Prohibited:</strong> placeholder-only inputs; nested interactive elements inside a wrapping link or card.</li>
+  <li><strong>Prohibited:</strong> type smaller than <code>font.size.sm</code> for reading content; <code>font.size.4xl</code> for anything but a KPI numeral.</li>
+  <li><strong>Prohibited:</strong> motion that blocks content or ignores <code>prefers-reduced-motion</code>.</li>
+</ul>
+<h3>Migration notes</h3>
+<ul>
+  <li>Replace literal values with the nearest token, then delete the literal — do not keep a magic number "for safety".</li>
+  <li>Audit existing focus styles: any control failing A2/A4 must adopt the 2px primary ring.</li>
+  <li>Introduce status hues only after the proposed tokens (§2.3) are approved; until then, status uses icon + text.</li>
+</ul>
+</section>
+
+<!-- ============================ 7 ============================ -->
+<section id="s7">
+<h2>7 · QA checklist</h2>
+<ul>
+  <li>☐ All component colors reference semantic tokens; zero raw hex in component rules.</li>
+  <li>☐ All spacing/typography values come from the 1.62 scale; no exceptions.</li>
+  <li>☐ Every interactive component defines default, hover, focus-visible, active, disabled, loading, error (or an explicit "n/a").</li>
+  <li>☐ Focus ring visible on every Tab stop across base, raised, and muted surfaces.</li>
+  <li>☐ Full task completable keyboard-only; no traps; skip link works.</li>
+  <li>☐ Contrast: body text ≥4.5:1; boundaries &amp; focus ≥3:1 (verified numerically).</li>
+  <li>☐ Targets ≥24×24 CSS px (≥44×44 for touch).</li>
+  <li>☐ State never signaled by color alone.</li>
+  <li>☐ Long content truncates/wraps with full text recoverable; no clipping or layout shift.</li>
+  <li>☐ Every list and card has a defined empty state with one primary action.</li>
+  <li>☐ Labels are descriptive; no ambiguous actions; sentence case.</li>
+  <li>☐ <code>prefers-reduced-motion</code> collapses all transitions to 0ms.</li>
+  <li>☐ Screen-reader pass: <code>aria-current</code>, <code>aria-invalid</code>, <code>aria-busy</code>, <code>aria-selected</code>, <code>aria-expanded</code> set correctly.</li>
+</ul>
+</section>
+
+<!-- ============================ 8 ============================ -->
+<section id="s8">
+<h2>8 · Token export (implementation-ready)</h2>
+<h3>8.1 CSS custom properties</h3>
+<pre><code>:root {
+  --font-family-primary: Inter, sans-serif;
+  --font-size-xs: 9.72px;  --font-size-sm: 11.34px; --font-size-md: 12.96px;
+  --font-size-lg: 14.58px; --font-size-xl: 16.2px;  --font-size-2xl: 19.44px;
+  --font-size-3xl: 24.3px; --font-size-4xl: 77.76px;
+  --font-weight-base: 400;
+  --font-lineHeight-base: 19.4333px;
+
+  --color-text-primary: #f5f5f5;  --color-text-secondary: #8c8c8c;
+  --color-text-tertiary: #828282; --color-text-inverse: #0d0d0d;
+  --color-surface-base: #000000;  --color-surface-muted: #1a1a1a;
+  --color-surface-raised: #0f0f0f;--color-border-default: #262626;
+
+  --space-1: 3.23px; --space-2: 3.24px; --space-3: 4.86px; --space-4: 6.48px;
+  --space-5: 9.72px; --space-6: 12.96px;--space-7: 12.97px;--space-8: 16.2px;
+
+  --radius-xs: 6.48px; --radius-sm: 9.72px; --radius-md: 12.96px; --radius-lg: 9999px;
+
+  --motion-duration-instant: 150ms;
+  --motion-duration-fast: 200ms;
+  --motion-duration-normal: 300ms;
+}</code></pre>
+<h3>8.2 JSON token file</h3>
+<pre><code>{
+  "font": {
+    "family": { "primary": "Inter", "stack": "Inter, sans-serif" },
+    "size": { "xs": "9.72px", "sm": "11.34px", "md": "12.96px", "lg": "14.58px",
+              "xl": "16.2px", "2xl": "19.44px", "3xl": "24.3px", "4xl": "77.76px" },
+    "weight": { "base": 400 },
+    "lineHeight": { "base": "19.4333px" }
+  },
+  "color": {
+    "text":     { "primary": "#f5f5f5", "secondary": "#8c8c8c", "tertiary": "#828282", "inverse": "#0d0d0d" },
+    "surface":  { "base": "#000000", "muted": "#1a1a1a", "raised": "#0f0f0f" },
+    "border":   { "default": "#262626" }
+  },
+  "space": { "1": "3.23px", "2": "3.24px", "3": "4.86px", "4": "6.48px",
+             "5": "9.72px", "6": "12.96px", "7": "12.97px", "8": "16.2px" },
+  "radius": { "xs": "6.48px", "sm": "9.72px", "md": "12.96px", "lg": "9999px" },
+  "motion": { "duration": { "instant": "150ms", "fast": "200ms", "normal": "300ms" } }
+}</code></pre>
+</section>
+
+<footer>
+  Thanas R Design System · v1.0 · Tokens are authoritative as supplied; audience &amp; product-surface inferences (§1.2) and proposed status hues (§2.3) require brand-owner sign-off.
+</footer>
+</main>
+</div>
+</body>
+</html>
